@@ -126,13 +126,13 @@ function draw() {
 function run() {
     for (let i = stock.length - 10; i < stock.length; i++) {
         if (Math.abs(stock[i] - stock[i-1]) > 100) {
-            alert('Cheating detected. Please do not manipulate the stock values.')
+            alert(`Cheating detected.\nThere was a change of ${Math.abs(stock[i] - stock[i-1])}\nPlease do not manipulate the stock values.`)
             reset()
         }
     }
     for (let i = otherStock.length - 10; i < otherStock.length; i++) {
         if (Math.abs(otherStock[i] - otherStock[i-1]) > 500) {
-            alert('Cheating detected. Please do not manipulate the stock values.')
+            alert(`Cheating detected.\nThere was a change of ${Math.abs(otherStock[i] - otherStock[i-1])}\nPlease do not manipulate the stock values.`)
             reset()
         }
     }
