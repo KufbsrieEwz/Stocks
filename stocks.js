@@ -8,6 +8,8 @@ let stockMax = 1000
 let bank = 500
 let heldStock = 0
 let heldOtherStock = 0
+let growthLog = 0   // log of the rolling product of best positive changes
+let growthIndex = 1 // next history index to fold in
 if (localStorage.getItem('bank') != undefined) {
     stock = JSON.parse(localStorage.getItem('stock'))
     otherStock = JSON.parse(localStorage.getItem('otherStock'))
@@ -33,6 +35,8 @@ function reset() {
     bank = 500
     heldStock = 0
     heldOtherStock = 0
+    growthLog = 0
+    growthIndex = 1
 }
 function shortNumber(x) {
     let shortForms = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'O', 'N', 'D', 'UD', 'DD', 'TD', 'QaD', 'QiD', 'SxD', 'SpD', 'OD', 'ND', 'V', 'UV', 'DV', 'TV', 'QaV', 'QiV', 'SxV', 'SpV', 'OV', 'NV', 'Tr', 'UTr', 'DTr', 'TTr', 'QaTr', 'QiTr', 'SxTr', 'SpTr', 'OTr', 'NTr', 'Qd', 'UQd', 'DQd', 'TQd', 'QaQd', 'QiQd', 'SxQd', 'SpQd', 'OQd', 'NQd', 'Qg', 'UQg', 'DQg', 'TQg', 'QaQg', 'QiQg', 'SxQg', 'SpQg', 'OQg', 'NQg', 'Si', 'USi', 'DSi', 'TSi', 'QaSi', 'QiSi', 'SxSi', 'SpSi', 'OSi', 'NSi', 'Sg', 'USg', 'DSg', 'TSg', 'QaSg', 'QiSg', 'SxSg', 'SpSg', 'OSg', 'NSg', 'Og', 'UOg', 'DOg', 'TOg', 'QaOg', 'QiOg', 'SxOg', 'SpOg', 'OOg', 'NOg', 'Ng', 'UNg', 'DNg', 'TNg', 'QaNg', 'QiNg', 'SxNg', 'SpNg', 'ONg', 'NNg', 'Cn', 'UCn']
@@ -90,6 +94,29 @@ function write(text, pos, r, g, b, a) {
 function clear() {
     c.clearRect(0, 0, window.innerWidth, window.innerHeight)
 }
+function growthRatio(arr, i) {
+    // floor of 0.1 avoids dividing by zero when a price hits 0
+    return arr[i] / Math.max(arr[i-1], 0.1)
+}
+function updateGrowth() {
+    const len = Math.min(stock.length, otherStock.length)
+    for (; growthIndex < len; growthIndex++) {
+        const best = Math.max(1, growthRatio(stock, growthIndex), growthRatio(otherStock, growthIndex))
+        growthLog += Math.log(best)
+    }
+}
+function checkWorth() {
+    updateGrowth()
+    const worth = bank
+        + heldStock * stock[stock.length-1]
+        + heldOtherStock * otherStock[otherStock.length-1]
+    const maxPossible = 500 * Math.exp(growthLog) // the rolling product
+    // compare in log space so it never overflows; small tolerance for float error
+    if (!(Math.log(worth / 500) <= growthLog + 0.001)) {
+        alert(`Cheating detected.\nYour total worth ($${shortNumber(worth)}) exceeds the maximum possible ($${shortNumber(maxPossible)}).\nPlease do not spawn in stocks or money.`)
+        reset()
+    }
+}
 function draw() {
     clear()
     drawRect(Vector2(canvas.width/4, canvas.height/4), Vector2(canvas.width/2, canvas.height/2), 255, 255, 255, 1)
@@ -136,6 +163,7 @@ function run() {
             reset()
         }
     }
+    checkWorth()
     draw()
     let newStock = stock[stock.length-1]+(Math.random()-0.5)*50
     if (Math.round(newStock*10)/10 > 0) {
