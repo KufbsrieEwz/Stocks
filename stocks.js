@@ -124,8 +124,20 @@ function draw() {
     drawRect(Vector2(canvas.width/2, canvas.height*3/4+95), Vector2(50, 50), 255, 0, 0, 1)
 }
 function run() {
+    for (let i = stock.length - 10; i < stock.length; i++) {
+        if (Math.abs(stock[i] - stock[i-1]) > 30) {
+            alert('Cheating detected. Please do not manipulate the stock values.')
+            reset()
+        }
+    }
+    for (let i = otherStock.length - 10; i < otherStock.length; i++) {
+        if (Math.abs(otherStock[i] - otherStock[i-1]) > 130) {
+            alert('Cheating detected. Please do not manipulate the stock values.')
+            reset()
+        }
+    }
     draw()
-    let newStock = stock[stock.length-1]+(Math.random()-0.499)*50
+    let newStock = stock[stock.length-1]+(Math.random()-0.5)*50
     if (Math.round(newStock*10)/10 > 0) {
         stock.push(Math.round(newStock*10)/10)
         if (stockMax < Math.round(newStock*10)/10) {
@@ -134,7 +146,7 @@ function run() {
     } else {
         stock.push(0)
     }
-    let otherNewStock = otherStock[otherStock.length-1]+(Math.random()-0.499)*250
+    let otherNewStock = otherStock[otherStock.length-1]+(Math.random()-0.5)*250
     if (Math.round(otherNewStock*10)/10 > 100) {
         if (Math.round(otherNewStock*10)/10 < 300) {
             otherNewStock += 25 * (100-(Math.round(otherNewStock*10)/10 - 300))/10
